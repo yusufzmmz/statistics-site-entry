@@ -6,7 +6,9 @@
 
 import {
   META, HEADLINES, POPULATION_SERIES, GDP_SERIES, GROWTH_SERIES,
-  INFLATION_2025, POVERTY_SERIES, UNEMPLOYMENT_SERIES, HDI_SERIES,
+  INFLATION_2025, INFLATION_ANNUAL, POVERTY_LINE_MONTHLY, AVG_WAGE_MONTHLY,
+  UMP_2025, UMP_AVG_2025, ASEAN_GDP_PC_2024, DECADE,
+  POVERTY_SERIES, UNEMPLOYMENT_SERIES, HDI_SERIES,
   HDI_PARTS_2025, SECTOR_SHARES, TRADE_2024, LABOUR_2025, DEMOGRAPHY_2025,
   PROVINCES, CENSUS_TOTAL_2020, SOURCES,
 } from './data.js';
@@ -65,6 +67,8 @@ export function viewOverview(app) {
     <p class="note"><a class="row-link" href="#/people">People →</a> how many Indonesians there are, where they live, how long they live and how they are doing.<br>
     <a class="row-link" href="#/economy">Economy →</a> what the country produces, what things cost, and who has work.<br>
     <a class="row-link" href="#/provinces">Provinces →</a> every province of the 2020 census, searchable and sortable, with a two-province comparison.<br>
+    <a class="row-link" href="#/prices">Prices →</a> what things cost, what a month's pay is worth, and the minimum wage in every province.<br>
+    <a class="row-link" href="#/world">Indonesia in the world →</a> the country against its neighbours, and ten years of change in one table.<br>
     <a class="row-link" href="#/sources">Sources →</a> the publisher and release behind every figure on this site.</p>`;
 }
 
@@ -154,8 +158,8 @@ export function viewEconomy(app) {
     </div>
     <p class="src">Source: BPS foreign trade statistics, 2024; exchange rate, World Bank / Bank Indonesia.</p>
     <h2>Work, honestly counted</h2>
-    <table class="data"><thead><tr><th>August 2025</th><th class="num">Figure</th><th>What it means</th></tr></thead>
-    <tbody>${LABOUR_2025.map((r) => `<tr><td>${r.label}</td><td class="num">${r.value}</td><td>${r.note}</td></tr>`).join('')}</tbody></table>
+    <div class="table-scroll"><table class="data"><thead><tr><th>August 2025</th><th class="num">Figure</th><th>What it means</th></tr></thead>
+    <tbody>${LABOUR_2025.map((r) => `<tr><td>${r.label}</td><td class="num">${r.value}</td><td>${r.note}</td></tr>`).join('')}</tbody></table></div>
     <p class="note">The headline unemployment rate counts anyone who worked at least one hour in the
     survey week as employed. The fuller picture is in the table: most Indonesian workers are informal —
     no contract, no social security — and one in thirteen is underemployed.</p>`;
@@ -215,7 +219,7 @@ export function viewProvinces(app) {
       <label>with <select id="cmp-b">${options(provState.cmpB)}</select></label>
     </div>
     <div id="compare-slot">${comparePanel()}</div>
-    <table class="data"><thead><tr>
+    <div class="table-scroll"><table class="data"><thead><tr>
       <th><button class="sort" data-sort="name">Province</button></th>
       <th>Capital</th><th>Island group</th>
       <th class="num"><button class="sort" data-sort="population">Population, 2020</button></th>
@@ -230,7 +234,7 @@ export function viewProvinces(app) {
       <td class="num">${fmtShare(p.population, CENSUS_TOTAL_2020)}</td>
       <td class="num">${fmtInt(p.areaKm2)}</td>
       <td class="num">${fmtDensity(p.population, p.areaKm2)}</td>
-    </tr>`).join('')}</tbody></table>
+    </tr>`).join('')}</tbody></table></div>
     <p class="src">Source: BPS, 2020 Population Census and BPS land areas. Densities are the census count divided by land area.
     West Java is still the largest province in the mid-2025 estimate, at 50.76 million people.</p>`;
 
@@ -282,6 +286,118 @@ export function viewProvince(app, slug) {
 function ordinalSuffix(n) {
   if (n % 100 >= 11 && n % 100 <= 13) return 'th';
   return { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th';
+}
+
+// --- Prices page state ---------------------------------------------------
+// The pay calculator keeps its own small state so typing a pay never
+// loses the province the reader picked.
+const payState = { pay: '', province: 'Jakarta' };
+
+function payResult() {
+  const pay = Number(payState.pay);
+  if (!pay || pay <= 0) return '<p class="note">Type a monthly pay above to see where it stands.</p>';
+  const ump = UMP_2025.find((u) => u.province === payState.province) || UMP_2025[0];
+  const times = (base) => (pay / base).toFixed(1) + '×';
+  const verdict = pay < POVERTY_LINE_MONTHLY
+    ? 'Below the national poverty line — a pay this size does not reach the cost of the basic basket BPS prices each March.'
+    : pay < ump.value
+      ? `Below the 2025 minimum wage in ${ump.province} (Rp${fmtInt(ump.value)}). An employer there must legally pay at least that much for full-time work.`
+      : pay < AVG_WAGE_MONTHLY
+        ? `Above the ${ump.province} minimum wage, below the national average wage — the middle of the Indonesian pay ladder.`
+        : pay < UMP_2025[0].value
+          ? 'Above the national average wage, and above every provincial minimum wage except Jakarta’s.'
+          : 'Above even Jakarta’s minimum wage — the highest in the country.';
+  return `<div class="big-stats">
+      <div class="big-stat"><div class="k">Against the poverty line</div><div class="v">${times(POVERTY_LINE_MONTHLY)}</div><p class="note">The line is Rp${fmtInt(POVERTY_LINE_MONTHLY)} a month (March 2025).</p></div>
+      <div class="big-stat"><div class="k">Against the average wage</div><div class="v">${times(AVG_WAGE_MONTHLY)}</div><p class="note">Average employee wage, Rp${fmtInt(AVG_WAGE_MONTHLY)} (August 2025).</p></div>
+      <div class="big-stat"><div class="k">Against the ${ump.province} minimum</div><div class="v">${times(ump.value)}</div><p class="note">UMP 2025 in ${ump.province}: Rp${fmtInt(ump.value)} a month.</p></div>
+      <div class="big-stat"><div class="k">Against Jakarta’s minimum</div><div class="v">${times(UMP_2025[0].value)}</div><p class="note">Rp${fmtInt(UMP_2025[0].value)} — the highest minimum wage in Indonesia.</p></div>
+    </div>
+    <p class="note"><strong>What it means:</strong> ${verdict}</p>`;
+}
+
+export function viewPrices(app) {
+  const annualChart = columnChart(
+    INFLATION_ANNUAL.map((p) => ({ label: String(p.year), value: p.value })),
+    { format: (v) => fmtPct(v, 2), color: '#14707e' });
+  const monthlyChart = lineChart(
+    INFLATION_2025.map((p) => ({ label: p.month, value: p.value })),
+    { format: (v) => fmtPct(v, 2) });
+  const umpRows = [...UMP_2025].sort((a, b) => b.value - a.value);
+  app.innerHTML = `
+    <p class="eyebrow">Prices</p>
+    <h1>What things cost, and what pay is worth</h1>
+    <p class="lede">Inflation is the number that decides whether a pay rise is a rise at all.
+    Prices rose 2.86% in the year to October 2025 — inside the central bank's target band,
+    and a long way from the 5.51% spike of 2022.</p>
+    ${chartBox('Seven years of inflation', 'Consumer prices, % year on year, calendar year', annualChart,
+      'Source: BPS Consumer Price Index. 2022 is the year fuel subsidies were cut.')}
+    <div class="two-col">
+      ${chartBox('Prices through 2025', 'Consumer prices, % year on year, by month', monthlyChart,
+        'Source: BPS CPI release, October 2025. February 2025 saw slight deflation (−0.09%).')}
+      <section class="chart-box"><h3>Why October rose</h3>
+      <p class="chart-sub">The two items that pushed the index up most</p>
+      <p style="font:700 20px Georgia,serif;margin:10px 0 2px">Gold jewellery, red chillies</p>
+      <p class="note">Gold follows the world price; chillies follow the harvest and the rain.
+      Food prices move the index more than anything else, because food is the largest
+      single thing the average household buys.</p>
+      <p class="src">Source: BPS, Berita Resmi Statistik No. 93/11/Th. XXVIII.</p></section>
+    </div>
+    <h2>Where does your pay stand?</h2>
+    <p class="lede">Type a monthly pay and pick a province. The calculator measures it against the
+    four numbers that decide what it buys: the poverty line, the average wage, that
+    province's minimum wage, and Jakarta's — the highest in the country.</p>
+    <div class="controls">
+      <label>Monthly pay (Rp) <input type="number" id="pay-amount" min="0" step="1000" placeholder="e.g. 4500000" value="${payState.pay}" aria-label="Monthly pay in rupiah"></label>
+      <label>in <select id="pay-province" aria-label="Province">${UMP_2025.map((u) =>
+        `<option${u.province === payState.province ? ' selected' : ''}>${u.province}</option>`).join('')}</select></label>
+    </div>
+    <div id="pay-slot">${payResult()}</div>
+    <h2>Minimum wages, province by province</h2>
+    <p class="lede">Every province sets its own floor, and the floors are far apart: Jakarta's is
+    two and a half times Central Java's. The table shows the provinces this site's
+    readers look up most; the average across all 38 provinces is Rp${fmtInt(UMP_AVG_2025)}.</p>
+    <table class="data"><thead><tr><th>Province</th><th class="num">Minimum wage, 2025</th><th class="num">Against Jakarta</th></tr></thead>
+    <tbody>${umpRows.map((u) => `<tr><td>${u.province}</td><td class="num">Rp${fmtInt(u.value)}</td><td class="num">${(100 * u.value / UMP_2025[0].value).toFixed(0)}%</td></tr>`).join('')}</tbody></table>
+    <p class="src">Source: Ministry of Manpower, Permenaker No. 16 of 2024 — every province up 6.5% on 2024.
+    These are provincial floors; cities and regencies may set higher ones.</p>`;
+
+  const refresh = () => { app.querySelector('#pay-slot').innerHTML = payResult(); };
+  app.querySelector('#pay-amount').addEventListener('input', (e) => { payState.pay = e.target.value; refresh(); });
+  app.querySelector('#pay-province').addEventListener('change', (e) => { payState.province = e.target.value; refresh(); });
+}
+
+export function viewWorld(app) {
+  const aseanChart = rankBars(
+    ASEAN_GDP_PC_2024.map((c) => ({ label: c.label, value: c.value, color: c.color })),
+    { format: (v) => '$' + fmtInt(v) });
+  app.innerHTML = `
+    <p class="eyebrow">Indonesia in the world</p>
+    <h1>Big country, middling pay packet</h1>
+    <p class="lede">Indonesia is the world's 16th largest economy and its 4th most populous country —
+    but per person it earns far less than its neighbours. The gap is the story of the
+    next decade: the same 284 million people, with far more to earn.</p>
+    ${chartBox('What one person produces, a year', 'GDP per person, 2024, current US$', aseanChart,
+      'Source: World Bank, World Development Indicators (July 2026 update). Indonesia is the red bar.')}
+    <p class="note">Read the dollars twice. At market exchange rates an Indonesian produces about $4,958
+    a year — a sixth of a Malaysian, a nineteenth of a Singaporean. At purchasing-power parity,
+    which asks what the money buys at home, Indonesia stands at about $16,450 a person, nearly
+    level with Vietnam ($16,386) and ahead of the Philippines ($11,794). Both are true; they
+    answer different questions, and this site shows both.</p>
+    <h2>Ten years of change, in one table</h2>
+    <p class="lede">The same eight numbers, 2015 against 2025. Every one of them moved the right way —
+    the question is whether it moved fast enough.</p>
+    <div class="table-scroll"><table class="data"><thead><tr><th>Measure</th><th class="num">2015</th><th class="num">2025</th><th>Change</th></tr></thead>
+    <tbody>${DECADE.map((d) => `<tr><td>${d.label}</td><td class="num">${d.then}</td><td class="num">${d.now}</td><td>${d.change}</td></tr>`).join('')}</tbody></table></div>
+    <p class="src">Sources: BPS — GDP release No. 16/02/Th. XIX (2015), Sakernas August 2015 and 2025,
+    Susenas September 2015 and 2025, IPM 2015 and 2025; World Bank WDI for GDP per person
+    (2024 is the latest published year). Full citations are on the Sources page.</p>
+    <h2>The neighbours, at a glance</h2>
+    <p class="note">Indonesia's economy is the largest in Southeast Asia — $1.40 trillion in 2024, ahead of
+    Thailand ($529 billion) and Singapore ($573 billion) — and its population is more than double
+    Vietnam's. But its $4,958 per person is the second-lowest of the six big ASEAN economies,
+    above only Vietnam and the Philippines. That is why the decade table matters more than the
+    ranking: the country to watch is the one whose per-person figure is climbing fastest.</p>`;
 }
 
 export function viewSources(app) {

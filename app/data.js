@@ -199,6 +199,69 @@ export const PROVINCES = [
 
 export const CENSUS_TOTAL_2020 = 270203917;
 
+// Consumer-price inflation, calendar year, % year on year (BPS CPI:
+// 2022's 5.51% is the post-fuel-subsidy spike; 2024's 1.57% the low).
+export const INFLATION_ANNUAL = [
+  { year: 2019, value: 2.72 },
+  { year: 2020, value: 1.68 },
+  { year: 2021, value: 1.87 },
+  { year: 2022, value: 5.51 },
+  { year: 2023, value: 2.61 },
+  { year: 2024, value: 1.57 },
+  { year: 2025, value: 2.86 },
+];
+
+// Anchors for the pay calculator (rupiah a month, 2025): the national
+// poverty line and the average employee wage, both BPS.
+export const POVERTY_LINE_MONTHLY = 609160; // March 2025
+export const AVG_WAGE_MONTHLY = 3330000; // Sakernas, August 2025
+
+// Provincial minimum wages (UMP) 2025, Rp a month, set by Permenaker
+// No. 16 of 2024 (+6.5% on 2024). Jakarta is the highest in the country,
+// Central Java the lowest; the rest are the other Java provinces plus
+// Papua and Bali, the names a reader is most likely to look up. The
+// average across all 38 provinces is Rp3,315,728 (Ministry of Manpower).
+export const UMP_2025 = [
+  { province: 'Jakarta', value: 5396761 },
+  { province: 'Papua', value: 4285850 },
+  { province: 'Bali', value: 2996560 },
+  { province: 'Banten', value: 2905119 },
+  { province: 'East Java', value: 2305985 },
+  { province: 'Yogyakarta', value: 2264080 },
+  { province: 'West Java', value: 2191232 },
+  { province: 'Central Java', value: 2169349 },
+];
+export const UMP_AVG_2025 = 3315728;
+
+// GDP per person, 2024, current US$ (World Bank, World Development
+// Indicators, July 2026 update). Indonesia also stands at about $16,450
+// in purchasing-power dollars — what a dollar buys at home, not what it
+// exchanges for — so the table compares the nominal dollars.
+export const ASEAN_GDP_PC_2024 = [
+  { label: 'Singapore', value: 94897 },
+  { label: 'Malaysia', value: 12625 },
+  { label: 'Thailand', value: 7387 },
+  { label: 'Indonesia', value: 4958, color: '#c8402a' },
+  { label: 'Vietnam', value: 4536 },
+  { label: 'Philippines', value: 4090 },
+];
+
+// Indonesia, ten years apart. 2015 comes from the BPS releases of the
+// time (GDP release No. 16/02/Th. XIX, February 2016; Sakernas August
+// 2015; Susenas September 2015; IPM 2015). 2025 is the same series as
+// elsewhere on this site; GDP per person uses 2024, the latest year the
+// World Bank has published.
+export const DECADE = [
+  { label: 'Population', then: '255.5 million', now: '284.44 million', change: '+28.9 million people' },
+  { label: 'GDP at current prices', then: 'Rp11,541 trillion', now: 'Rp23,821 trillion', change: 'More than doubled' },
+  { label: 'GDP per person', then: 'US$3,377', now: 'US$4,958', change: '+47% in dollars' },
+  { label: 'Economic growth', then: '4.79%', now: '5.11%', change: 'A steadier 5%' },
+  { label: 'Inflation, year on year', then: '3.35%', now: '2.86%', change: 'Inside the target band' },
+  { label: 'Open unemployment (August)', then: '6.18%', now: '4.85%', change: '−1.33 points' },
+  { label: 'Poverty rate (September)', then: '11.13%', now: '8.25%', change: '−2.88 points' },
+  { label: 'Human Development Index', then: '69.55', now: '75.90', change: '+6.35 points' },
+];
+
 // Every series on the site, named for the Sources page: what it is, who
 // publishes it, and the release it was read from.
 export const SOURCES = [
@@ -212,4 +275,8 @@ export const SOURCES = [
   { topic: 'Human development', publisher: 'BPS — Statistics Indonesia', detail: 'Indeks Pembangunan Manusia 2025 (released 5 November 2025): 75.90, “high” category; life expectancy 74.47 years.' },
   { topic: 'Age structure and fertility', publisher: 'BPS — Statistics Indonesia', detail: '2025 Intercensal Survey (SUPAS): working-age share 68.94%, aged 60+ 11.97%, fertility 2.13 children per woman.' },
   { topic: 'Foreign trade', publisher: 'BPS — Statistics Indonesia', detail: 'Merchandise exports US$264.7 billion and imports US$233.7 billion in 2024, a surplus of US$31.0 billion.' },
+  { topic: 'Annual inflation', publisher: 'BPS — Statistics Indonesia', detail: 'Consumer Price Index, calendar-year change: 2.72% (2019), 1.68% (2020), 1.87% (2021), 5.51% (2022), 2.61% (2023), 1.57% (2024), 2.86% (2025).' },
+  { topic: 'Minimum wages by province', publisher: 'Ministry of Manpower — Permenaker No. 16 of 2024', detail: 'Provincial minimum wages (UMP) 2025, up 6.5% on 2024: Jakarta Rp5,396,761 (highest), Central Java Rp2,169,349 (lowest); the average across all 38 provinces is Rp3,315,728.' },
+  { topic: 'GDP per person in ASEAN', publisher: 'World Bank — World Development Indicators', detail: 'GDP per capita, current US$, 2024 (July 2026 update): Singapore $94,897; Malaysia $12,625; Thailand $7,387; Indonesia $4,958; Vietnam $4,536; Philippines $4,090. Indonesia in purchasing-power terms is about $16,450.' },
+  { topic: 'Indonesia in 2015', publisher: 'BPS — Statistics Indonesia', detail: 'GDP release No. 16/02/Th. XIX (February 2016): GDP Rp11,540.8 trillion, growth 4.79%, GDP per person US$3,377. Sakernas August 2015: unemployment 6.18%. Susenas September 2015: poverty 11.13% (28.51 million people). IPM 2015: 69.55. Population 255.5 million (SUPAS 2015).' },
 ];

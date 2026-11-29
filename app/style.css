@@ -167,6 +167,10 @@ table.data button.sort::after { content: " ↕"; color: var(--line-dark); }
 .source-item .pub { color: var(--accent); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
 .source-item p { margin: 3px 0 0; color: var(--ink-soft); font-size: 14.5px; max-width: 56em; }
 
+/* Wide tables scroll inside their own box on a phone instead of forcing
+   the whole page wider than the viewport. */
+.table-scroll { overflow-x: auto; }
+
 /* Phone */
 @media (max-width: 760px) {
   h1 { font-size: 31px; }
